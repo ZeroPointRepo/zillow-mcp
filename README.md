@@ -459,22 +459,22 @@ Full Zillow property record for a U.S. address, price, Zestimate, photos, school
 | --- | --- | --- | --- |
 | `address` | string | *required* | Full street address with city, state, and ZIP. Example: `1600 Pennsylvania Ave NW, Washington DC 20500` |
 
-Real response (trimmed):
+Example response (illustrative values):
 
 ```json
 {
   "data": {
-    "zpid": "{zpid}",
-    "address": { "streetAddress": "1600 Pennsylvania Ave NW", "city": "Washington", "state": "SC", "zipcode": "20500" },
-    "price": 415000,
-    "zestimate": 481100,
-    "rentZestimate": 2143,
-    "bedrooms": 4,
-    "bathrooms": 3,
-    "livingArea": 1842,
-    "homeStatus": "SOLD"
+    "zpid": "12345678",
+    "address": { "streetAddress": "123 Example St", "city": "Springfield", "state": "IL", "zipcode": "62704" },
+    "price": 285000,
+    "zestimate": 291400,
+    "rentZestimate": 1950,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "livingArea": 1650,
+    "homeStatus": "FOR_SALE"
   },
-  "request_id": "fb1f868e-2a10-49d8-ae01-1713ef5391e7"
+  "request_id": "0123456789abcdef"
 }
 ```
 
@@ -484,7 +484,7 @@ Full property record by Zillow property id. **1 credit.**
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |
-| `zpid` | string | *required* | Numeric Zillow property id, e.g. `{zpid}` |
+| `zpid` | string | *required* | Numeric Zillow property id, e.g. `2064142765` |
 
 ### 3. `get_zestimate`
 
@@ -494,18 +494,18 @@ Zillow's automated valuation (Zestimate) and rent Zestimate for a property.
 | --- | --- | --- | --- |
 | `zpid` | string | *required* | Numeric Zillow property id |
 
-Real response:
+Example response for zpid `12345678` (illustrative values):
 
 ```json
 {
   "data": {
-    "zestimate": 1070100,
-    "rent_zestimate": 8380,
+    "zestimate": 291400,
+    "rent_zestimate": 1950,
     "tax_assessed_value": null,
-    "last_sold_price": 980000,
+    "last_sold_price": 248000,
     "currency": "USD"
   },
-  "request_id": "b2a21325-c135-40ad-9473-eeaa185b30f5"
+  "request_id": "fedcba9876543210"
 }
 ```
 
