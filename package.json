@@ -1,0 +1,49 @@
+{
+  "name": "@zillapi/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local stdio MCP server for ZillAPI: Zillow property lookups, Zestimates and listing search through the ZillAPI REST API, with your own API key.",
+  "license": "MIT",
+  "author": "ZillAPI (https://zillapi.com)",
+  "homepage": "https://github.com/ZeroPointRepo/zillow-mcp#run-it-locally-stdio",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZeroPointRepo/zillow-mcp.git"
+  },
+  "bugs": "https://github.com/ZeroPointRepo/zillow-mcp/issues",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "zillow",
+    "real-estate",
+    "zestimate",
+    "zillapi"
+  ],
+  "type": "module",
+  "bin": {
+    "zillapi-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
