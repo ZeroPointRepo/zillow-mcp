@@ -519,6 +519,7 @@ For-sale, for-rent, or sold listings inside a geographic bounding box, with opti
 | `status` | string | *required* | `for_sale` \| `for_rent` \| `sold` |
 | `beds_min` | integer | none | Minimum bedrooms |
 | `price_max` | integer | none | Price ceiling in USD |
+| `max_items` | integer | `50` | Maximum listings to return, 1-50. Billing is 1 credit per listing returned, so this caps the cost |
 
 ### 5. `start_bulk_export`
 
