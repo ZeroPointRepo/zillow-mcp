@@ -1,0 +1,255 @@
+[
+  {
+    "name": "lookup_property_by_address",
+    "title": "Look up a U.S. property by address",
+    "annotations": {
+      "title": "Look up a U.S. property by address",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "description": "Returns full Zillow property data (price, Zestimate, photos, schools, taxes, agent contact, price history) for a given U.S. address. Costs 3 credits on the ZillAPI account when a property is found, 1 credit when none matches.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "description": "Full street address with city, state, and ZIP. Example: '1600 Pennsylvania Ave NW, Washington DC 20500'."
+        }
+      },
+      "required": [
+        "address"
+      ]
+    }
+  },
+  {
+    "name": "lookup_property_by_zpid",
+    "title": "Look up a U.S. property by Zillow zpid",
+    "annotations": {
+      "title": "Look up a U.S. property by Zillow zpid",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "description": "Returns full property data for a given Zillow property id. Costs 1 credit.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "zpid": {
+          "type": "string",
+          "description": "Numeric Zillow property id, e.g. '{zpid}'."
+        }
+      },
+      "required": [
+        "zpid"
+      ]
+    }
+  },
+  {
+    "name": "get_zestimate",
+    "title": "Get the current Zestimate for a property",
+    "annotations": {
+      "title": "Get the current Zestimate for a property",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "description": "Returns Zillow's automated valuation (Zestimate) and rent Zestimate for a property by zpid.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "zpid": {
+          "type": "string",
+          "description": "Numeric Zillow property id."
+        }
+      },
+      "required": [
+        "zpid"
+      ]
+    }
+  },
+  {
+    "name": "search_listings",
+    "title": "Search U.S. property listings",
+    "annotations": {
+      "title": "Search U.S. property listings",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "description": "Search for-sale, for-rent, or sold listings inside a geographic bounding box, with optional bedroom and price-ceiling filters. Billed 1 credit per listing returned (minimum 1, up to max_items, default 50) — set max_items to cap the cost.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bbox": {
+          "type": "string",
+          "description": "Geographic bounding box as 'west,south,east,north' decimal lat/lon. Example: '-83.0,34.7,-82.0,35.0'."
+        },
+        "status": {
+          "type": "string",
+          "description": "Listing status filter.",
+          "enum": [
+            "for_sale",
+            "for_rent",
+            "sold"
+          ]
+        },
+        "beds_min": {
+          "type": "integer",
+          "description": "Minimum bedrooms (optional)."
+        },
+        "price_max": {
+          "type": "integer",
+          "description": "Price ceiling in USD (optional)."
+        },
+        "max_items": {
+          "type": "integer",
+          "description": "Maximum listings to return, 1-50 (default 50). Billing is 1 credit per listing returned, so this caps your cost — e.g. max_items=5 costs at most 5 credits. Omit for the default 50."
+        }
+      },
+      "required": [
+        "bbox",
+        "status"
+      ]
+    }
+  },
+  {
+    "name": "start_bulk_export",
+    "title": "Start a bulk export of U.S. property data",
+    "description": "Starts a long-running export of full Zillow property records for a list of up to 5,000 addresses, Zillow URLs or zpids, or of up to 500 listings in a bounding box, each as a full property record. Costs 1 credit per record returned, minimum 1 credit per 500-entry part; failed parts are free. max_credits is REQUIRED: the export is refused before it starts if it could cost more, so it never spends more than max_credits. Returns an export_id. Long-running (a 500-address part takes about 3-5 minutes): poll get_bulk_export_status with the returned id every ~15 seconds, then call get_bulk_export_download.",
+    "annotations": {
+      "title": "Start a bulk export of U.S. property data",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "addresses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Full U.S. street addresses (city, state, ZIP)."
+        },
+        "urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Zillow property URLs (https://www.zillow.com/homedetails/...)."
+        },
+        "zpids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Numeric Zillow property ids."
+        },
+        "property_status": {
+          "type": "string",
+          "enum": [
+            "FOR_SALE",
+            "RECENTLY_SOLD",
+            "FOR_RENT"
+          ],
+          "description": "Listing context for list lookups (optional, default FOR_SALE)."
+        },
+        "bbox": {
+          "type": "string",
+          "description": "Search instead of a list: bounding box 'west,south,east,north' in decimal lat/lon."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "for_sale",
+            "for_rent",
+            "sold"
+          ],
+          "description": "Search listing status (with bbox: this or statuses)."
+        },
+        "statuses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Search several listing statuses in ONE export, e.g. [\"for_sale\", \"sold\"] (any of for_sale, for_rent, sold). Each home appears once, with a listing_status column; max_results and max_credits cover the combined total."
+        },
+        "beds_min": {
+          "type": "integer",
+          "description": "Search: minimum bedrooms (optional)."
+        },
+        "price_max": {
+          "type": "integer",
+          "description": "Search: price ceiling in USD (optional)."
+        },
+        "max_results": {
+          "type": "integer",
+          "description": "Search: most listings to export, 1-500 (default 500)."
+        },
+        "max_credits": {
+          "type": "integer",
+          "description": "REQUIRED. The most credits this export may spend. A search is capped at this many results."
+        }
+      },
+      "required": [
+        "max_credits"
+      ]
+    }
+  },
+  {
+    "name": "get_bulk_export_status",
+    "title": "Check a bulk export's progress",
+    "description": "Returns a bulk export's state (queued, running, done, partly_done, failed), finished and failed parts, rows so far and credits used. Free.",
+    "annotations": {
+      "title": "Check a bulk export's progress",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "export_id": {
+          "type": "string",
+          "description": "The export_id from start_bulk_export."
+        }
+      },
+      "required": [
+        "export_id"
+      ]
+    }
+  },
+  {
+    "name": "get_bulk_export_download",
+    "title": "Get a download link for a bulk export",
+    "description": "Returns a short-lived download link (valid 15 minutes) for the finished rows of a bulk export as CSV (default) or NDJSON, plus the row count. Free.",
+    "annotations": {
+      "title": "Get a download link for a bulk export",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "export_id": {
+          "type": "string",
+          "description": "The export_id from start_bulk_export."
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "csv",
+            "ndjson"
+          ],
+          "description": "File format (optional, default csv)."
+        }
+      },
+      "required": [
+        "export_id"
+      ]
+    }
+  }
+]

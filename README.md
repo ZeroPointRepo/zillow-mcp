@@ -386,6 +386,58 @@ Add the server as a hosted MCP tool with the URL `https://api.zillapi.com/mcp` a
 
 ---
 
+## Run it locally (stdio)
+
+The hosted server above is the recommended route: OAuth sign-in, nothing to install, and all seven tools. This repository also has a small open-source local server, for MCP clients that can only start a local (stdio) command and for self-hosting. It runs on your machine, calls the [ZillAPI REST API](https://zillapi.com/openapi.json) with your own API key, and uses the same credits as the hosted server.
+
+- **Tools:** `lookup_property_by_address`, `lookup_property_by_zpid`, `get_zestimate` and `search_listings`, with the same names, descriptions and inputs as the hosted server.
+- **Not included:** the three bulk-export tools, because bulk exports have no public REST endpoint yet. For bulk exports, use the hosted server or the [Zillow data exporter](https://zillapi.com/zillow-data-exporter/).
+- **Needs:** Node.js 20 or newer (or Docker), and an API key from [zillapi.com/app/keys](https://zillapi.com/app/keys/).
+
+Build it:
+
+```bash
+git clone https://github.com/ZeroPointRepo/zillow-mcp.git
+cd zillow-mcp
+npm ci
+npm run build
+```
+
+Then add it to your client's config (`claude_desktop_config.json`, Cursor's `mcp.json` and similar), with the full path to `dist/index.js`:
+
+```json
+{
+  "mcpServers": {
+    "zillapi-local": {
+      "command": "node",
+      "args": ["/absolute/path/to/zillow-mcp/dist/index.js"],
+      "env": { "ZILLAPI_API_KEY": "zk_YOUR_KEY_HERE" }
+    }
+  }
+}
+```
+
+Or run it with Docker: build the image once with `docker build -t zillapi-mcp .` in the repository folder, then use:
+
+```json
+{
+  "mcpServers": {
+    "zillapi-local": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-e", "ZILLAPI_API_KEY", "zillapi-mcp"],
+      "env": { "ZILLAPI_API_KEY": "zk_YOUR_KEY_HERE" }
+    }
+  }
+}
+```
+
+- The key is read from `ZILLAPI_API_KEY` and sent only in the `Authorization` header to `https://api.zillapi.com`. The server never logs it.
+- `tools/list` works without a key. A tool call without a key returns an error that names `ZILLAPI_API_KEY`.
+- Credits work the same as on the hosted server: see [zillapi.com/pricing](https://zillapi.com/pricing/).
+- Zillapi is an independent service and is not affiliated with, endorsed by, or sponsored by Zillow Group, Inc.
+
+---
+
 ## Authentication
 
 Two ways in, both end at the same account and credits:
@@ -467,6 +519,7 @@ For-sale, for-rent, or sold listings inside a geographic bounding box, with opti
 | `status` | string | *required* | `for_sale` \| `for_rent` \| `sold` |
 | `beds_min` | integer | none | Minimum bedrooms |
 | `price_max` | integer | none | Price ceiling in USD |
+| `max_items` | integer | `50` | Maximum listings to return, 1-50. Billing is 1 credit per listing returned, so this caps the cost |
 
 ### 5. `start_bulk_export`
 
