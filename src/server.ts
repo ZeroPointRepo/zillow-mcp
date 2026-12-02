@@ -50,7 +50,11 @@ function optionalInteger(args: Args, name: string): number | undefined {
 }
 
 function requireZpid(args: Args): string {
-  const zpid = requireString(args, "zpid");
+  // The schema says string, but some clients send a numeric id as a JSON
+  // number; accept a positive whole number and use its digits.
+  const raw = args.zpid;
+  const zpid =
+    typeof raw === "number" && Number.isSafeInteger(raw) && raw > 0 ? String(raw) : requireString(args, "zpid");
   if (!/^\d+$/.test(zpid)) {
     throw new InputError(`"zpid" must be a numeric Zillow property id (digits only).`);
   }

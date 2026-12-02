@@ -114,6 +114,14 @@ describe("REST mapping", () => {
     expect(calls[0].url.pathname).toBe("/v1/properties/456/zestimate");
   });
 
+  it.each(["lookup_property_by_zpid", "get_zestimate"])("%s accepts a zpid sent as a JSON number", async (name) => {
+    const { fn, calls } = mockFetch(200, { data: {}, request_id: "r" });
+    const client = await setup({ getApiKey: () => TEST_KEY, fetch: fn });
+    const result = await client.callTool({ name, arguments: { zpid: 2064142765 } });
+    expect(result.isError).toBeFalsy();
+    expect(calls[0].url.pathname).toMatch(/^\/v1\/properties\/2064142765(\/zestimate)?$/);
+  });
+
   it("search_listings calls GET /v1/listings with only the given filters", async () => {
     const { fn, calls } = mockFetch(200, { data: [], request_id: "r" });
     const client = await setup({ getApiKey: () => TEST_KEY, fetch: fn });
@@ -213,7 +221,8 @@ describe("errors", () => {
   it.each([
     ["lookup_property_by_address", {}, '"address" is required'],
     ["lookup_property_by_zpid", { zpid: "../me" }, "numeric Zillow property id"],
-    ["get_zestimate", { zpid: 123 }, '"zpid" is required'],
+    ["get_zestimate", { zpid: 1.5 }, '"zpid" is required'],
+    ["get_zestimate", { zpid: -7 }, '"zpid" is required'],
     ["search_listings", { bbox: "1,2,3,4", status: "pending" }, '"status" must be one of'],
     ["search_listings", { bbox: "1,2,3,4", status: "sold", beds_min: 2.5 }, '"beds_min" must be an integer'],
   ])("rejects bad input for %s before any REST call", async (name, args, message) => {
