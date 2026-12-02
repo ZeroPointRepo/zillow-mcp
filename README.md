@@ -33,6 +33,16 @@
 
 ---
 
+## Quick start
+
+This runs the local stdio server from this repo (4 tools, [details](#run-it-locally-stdio)). For the hosted server (OAuth, no install, all 7 tools), see [Quick Install](#quick-install).
+
+1. **Install** (Node.js 20+): `git clone https://github.com/ZeroPointRepo/zillow-mcp.git && cd zillow-mcp && npm ci && npm run build`
+2. **Run:** `ZILLAPI_API_KEY=zk_YOUR_KEY_HERE node dist/index.js` starts the server on stdio (free key at [zillapi.com/signup](https://zillapi.com/signup/), 100 free credits; existing users: [zillapi.com/app/keys](https://zillapi.com/app/keys/)); MCP clients run the same command from their config.
+3. **First result:** `npx -y @modelcontextprotocol/inspector --cli -e ZILLAPI_API_KEY=zk_YOUR_KEY_HERE node dist/index.js --method tools/call --tool-name get_zestimate --tool-arg zpid=2064142765` prints a text result holding `{"data": {"zestimate": …, "rent_zestimate": …, "tax_assessed_value": …, "last_sold_price": …, "currency": "USD"}, "request_id": "…"}` (1 credit).
+
+---
+
 ## Why Zillow MCP
 
 You run comps, check what homes are worth, and track listings all day. Zillow MCP puts that data inside the AI you already talk to.
